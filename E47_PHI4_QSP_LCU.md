@@ -1,6 +1,6 @@
 # E₄₇ Φ₄ · quantum circuit cross-repository packet
 
-**Shared new result, sourced from E47-Kartekeya.** Exact finite algebra (E0) and locally executed NumPy 125D/250D/500D simulation (E1), 14/14 checks. This repository does not claim an independent replay.
+**Shared new result, sourced from E47-Kartekeya.** Exact finite algebra (E0) and locally executed NumPy 125D/250D/500D simulation (E1), 14/14 checks, executed November 21, 2026. This repository does not claim an independent replay.
 
 ### Exact factorization
 
