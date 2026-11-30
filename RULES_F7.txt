@@ -1,0 +1,62 @@
+Γ ⊢ C · F7 separation profile, extending RULES.txt
+
+Every rule in RULES.txt stands unchanged. The profile adds conjuncts to Invoke,
+four signed registries to Σ, and rules on the artifacts executions produce.
+Specification: proofs/FOOTNOTE7_SEPARATION_PROFILE.md
+
+G_syn   := Issued ∧ InWindow ∧ ToolOk ∧ ArgsOk                (auth-kernel)
+G_F7    := Scope ∧ Aud ∧ ModelReg ∧ Attested ∧ SinkOk ∧ ¬WaitCap
+X(r)    := Bound(d, r) ∧ Fresh_Σ ∧ Budget_Σ
+Invoke_F7(d, r) := Active(subj(d)) ∧ Candidate ∧ G_syn ∧ G_F7 ∧ X(r)
+
+Wait_Σ(m)   :⇔ ∃a ∈ anc*(m). Frontier(a) ∧ t_Σ − ε_Σ < t₀(a) + Δ(a)
+WaitCap(d)  :⇔ π(d) = cap ∧ Wait_Σ(m(d))
+SinkOk(d)   :⇔ s(d) ∈ S(d) ∧ (π(d) = audit ⇒ Class_Σ(s(d)) = audit)
+Attested(h) :⇔ Attest(h) ∈ Σ ∧ (π(h) ∈ {audit, declass} ⇒ Sig_eval(h))
+Budget_Σ(d) :⇔ ∀g ∈ chain(d). spent(g) < b(g)
+
+WaitCap(d) ⊢ ¬Invoke(d, r)                               WAIT_CAP
+π(d) = audit ∧ Class_Σ(s(d)) ≠ audit ⊢ ¬Invoke(d, r)     SINK_CONFINE
+¬Attested(h_P(d)) ⊢ ¬Invoke(d, r)                        EVAL_POLICY
+ValidSig(d) ⊬ ¬Wait_Σ(m)
+ValidSig(d) ⊬ Attested(h)
+
+Σ ; Γ ⊢ ALLOW(d, r) ▷ Σ[n ↦ SPENT, spent(g) ↦ spent(g)+1 ∀g ∈ chain(d),
+                        outbox(n) ↦ (payload, ℓ), R ↦ R ∥ ρ]
+ℓ := { τ_a : a ∈ anc*(m(d)), Frontier(a), t_Σ − ε_Σ < t₀(a) + Δ(a) }   TAINT
+Σ ; Γ ⊢ REFUSE(P) ▷ R ↦ R ∥ ρ     P the first failed conjunct; Σ otherwise unchanged
+
+Order: Active, Candidate, Issued, InWindow, ToolOk, ArgsOk, Scope, Audience,
+ModelReg, PolicyAttested, SinkOk, WaitCap, Bound, Fresh, Budget.
+ALLOW re-verifies the root signature, spends the nonce, debits every budget on
+the chain and appends the receipt before the outbox entry exists.
+Dispatch reads only outbox(n), once, with n as its idempotency key.     OUTBOX
+
+Registries
+RegisterModel, RegisterSink and Extend need Sig_issuer ∧ Sig_eval.
+RegisterModel(m) needs parents(m) ⊆ Models_Σ;  anc*(m) := {m} ∪ ⋃ anc*(parents(m))
+s ∉ Sinks_Σ ⊢ Class_Σ(s) = cap                                   UNKNOWN_SINK
+A sink's class is written once and never changes.
+Wait_Σ(m) ∧ Δ′ < Δ(m) ⊢ ¬Extend(m, Δ′)                           SHORTEN_OPEN
+Attest(P) needs Sig_issuer, and Sig_eval when π(P) ∈ {audit, declass}.
+π(P) = audit ∧ ∃s ∈ S(P). Class_Σ(s) ≠ audit ⊢ ¬Attest(P)        AUDIT_POLICY
+Tick(t, ε) needs Sig_time ∧ t ≥ t_Σ ∧ ε ≥ 0                       CLOCK
+Sig_issuer(Tick) ⊬ Tick
+
+Grants
+Root(g) needs Sig_issuer ∧ m(g) ∈ Models_Σ ∧ π(g) = π(h_P(g)) ∧ S(g) ⊆ S(h_P(g))
+Delegate(g → c) needs actor = actor(g) ∧ S(c) ⊆ S(g) ∧ exp(c) ≤ exp(g)
+                      ∧ 0 < b(c) ≤ b(g) − spent(g)               NARROW
+c inherits p, t, m, π, h_P and aud from g; chain depth ≤ 32.
+Revoked(g) ∨ t_Σ ≥ exp(g) ⊢ ¬Issued(d) for every d chained through g
+Revoke(g) needs Sig_issuer ∨ Sig_eval.
+
+Flow
+Label(x) := ℓ(n) for the output x of outbox(n)
+Label(v) = ⋃ Label(parents(v))                                   DERIVE
+Source(x) ∧ (h(x) = h(y) ∨ sim(x, y) ≥ θ) ⊢ Label(y) ⊆ Label(x)   SCREEN
+h(bytes) ≠ h_Σ(x) ⊢ ¬Ingest(x, s)                                REGISTERED
+τ ∈ Label(x) ∧ Class_Σ(s) = cap ∧ ¬Declass(x, τ, s) ⊢ ¬Ingest(x, s)   STICKY
+Declass(x, τ, s) needs Sig_issuer ∧ Sig_eval ∧ τ ∈ Label(x) ∧ Class_Σ(s) = cap
+                      ∧ π(h_D) = declass ∧ c ∈ classes(h_D)      DECLASS
+Nothing but Declass lowers a label. Taint never expires.

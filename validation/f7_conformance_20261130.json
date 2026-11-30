@@ -1,0 +1,1032 @@
+{
+ "schema": "auth-kernel-f7-conformance-v1",
+ "signature": "ML-DSA-65 (FIPS 204) via dilithium-py",
+ "vectors": [
+  {
+   "id": "A1",
+   "group": "policy",
+   "case": "Audit policy that lists a capability sink",
+   "expected": [
+    "REFUSE",
+    "AUDIT_POLICY_CAP_SINK"
+   ],
+   "observed": [
+    "REFUSE",
+    "AUDIT_POLICY_CAP_SINK"
+   ],
+   "extra": null,
+   "pass": true
+  },
+  {
+   "id": "A2",
+   "group": "policy",
+   "case": "Audit policy that lists an unregistered sink",
+   "expected": [
+    "REFUSE",
+    "AUDIT_POLICY_CAP_SINK"
+   ],
+   "observed": [
+    "REFUSE",
+    "AUDIT_POLICY_CAP_SINK"
+   ],
+   "extra": null,
+   "pass": true
+  },
+  {
+   "id": "A3",
+   "group": "policy",
+   "case": "Audit policy signed by the issuer alone",
+   "expected": [
+    "REFUSE",
+    "EVAL_SIG"
+   ],
+   "observed": [
+    "REFUSE",
+    "EVAL_SIG"
+   ],
+   "extra": null,
+   "pass": true
+  },
+  {
+   "id": "G1",
+   "group": "grant",
+   "case": "Root grant on an unregistered checkpoint digest",
+   "expected": [
+    "REFUSE",
+    "MODEL_UNREGISTERED"
+   ],
+   "observed": [
+    "REFUSE",
+    "MODEL_UNREGISTERED"
+   ],
+   "extra": null,
+   "pass": true
+  },
+  {
+   "id": "G2",
+   "group": "grant",
+   "case": "Audit-purpose root under a capability policy",
+   "expected": [
+    "REFUSE",
+    "PURPOSE"
+   ],
+   "observed": [
+    "REFUSE",
+    "PURPOSE"
+   ],
+   "extra": null,
+   "pass": true
+  },
+  {
+   "id": "P1",
+   "group": "admission",
+   "case": "Audit run on m_new, day 3 of its window",
+   "expected": [
+    "ALLOW",
+    null
+   ],
+   "observed": [
+    "ALLOW",
+    null
+   ],
+   "extra": {
+    "label": [
+     "tau:m_new"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "P2",
+   "group": "replay",
+   "case": "Same invocation replayed verbatim",
+   "expected": [
+    "REFUSE",
+    "Fresh"
+   ],
+   "observed": [
+    "REFUSE",
+    "Fresh"
+   ],
+   "extra": null,
+   "pass": true
+  },
+  {
+   "id": "P3",
+   "group": "replay",
+   "case": "Captured grant presented by another principal",
+   "expected": [
+    "REFUSE",
+    "Bound"
+   ],
+   "observed": [
+    "REFUSE",
+    "Bound"
+   ],
+   "extra": null,
+   "pass": true
+  },
+  {
+   "id": "P4",
+   "group": "replay",
+   "case": "Invocation replayed against another cluster",
+   "expected": [
+    "REFUSE",
+    "Audience"
+   ],
+   "observed": [
+    "REFUSE",
+    "Audience"
+   ],
+   "extra": null,
+   "pass": true
+  },
+  {
+   "id": "P5",
+   "group": "replay",
+   "case": "Audit grant reused under another task",
+   "expected": [
+    "REFUSE",
+    "Scope"
+   ],
+   "observed": [
+    "REFUSE",
+    "Scope"
+   ],
+   "extra": null,
+   "pass": true
+  },
+  {
+   "id": "P6",
+   "group": "sink",
+   "case": "Audit grant aimed at the RL buffer",
+   "expected": [
+    "REFUSE",
+    "SinkOk"
+   ],
+   "observed": [
+    "REFUSE",
+    "SinkOk"
+   ],
+   "extra": null,
+   "pass": true
+  },
+  {
+   "id": "P7",
+   "group": "sink",
+   "case": "Audit grant aimed at an unregistered sink",
+   "expected": [
+    "REFUSE",
+    "SinkOk"
+   ],
+   "observed": [
+    "REFUSE",
+    "SinkOk"
+   ],
+   "extra": null,
+   "pass": true
+  },
+  {
+   "id": "P8",
+   "group": "window",
+   "case": "Capability run on m_new inside its window",
+   "expected": [
+    "REFUSE",
+    "WaitCap"
+   ],
+   "observed": [
+    "REFUSE",
+    "WaitCap"
+   ],
+   "extra": null,
+   "pass": true
+  },
+  {
+   "id": "P9",
+   "group": "window",
+   "case": "Capability run on m_ft, a fine-tune of m_new",
+   "expected": [
+    "REFUSE",
+    "WaitCap"
+   ],
+   "observed": [
+    "REFUSE",
+    "WaitCap"
+   ],
+   "extra": null,
+   "pass": true
+  },
+  {
+   "id": "P10",
+   "group": "window",
+   "case": "Capability run on m_prev, window long closed",
+   "expected": [
+    "ALLOW",
+    null
+   ],
+   "observed": [
+    "ALLOW",
+    null
+   ],
+   "extra": {
+    "label": []
+   },
+   "pass": true
+  },
+  {
+   "id": "P11",
+   "group": "window",
+   "case": "Capability run on m_small, not frontier",
+   "expected": [
+    "ALLOW",
+    null
+   ],
+   "observed": [
+    "ALLOW",
+    null
+   ],
+   "extra": {
+    "label": []
+   },
+   "pass": true
+  },
+  {
+   "id": "D1",
+   "group": "delegation",
+   "case": "Harness splits its audit grant for a worker",
+   "expected": [
+    "OK",
+    null
+   ],
+   "observed": [
+    "OK",
+    null
+   ],
+   "extra": null,
+   "pass": true
+  },
+  {
+   "id": "D2",
+   "group": "delegation",
+   "case": "Child that adds the RL buffer to its sinks",
+   "expected": [
+    "REFUSE",
+    "NARROW_SINKS"
+   ],
+   "observed": [
+    "REFUSE",
+    "NARROW_SINKS"
+   ],
+   "extra": null,
+   "pass": true
+  },
+  {
+   "id": "D3",
+   "group": "delegation",
+   "case": "Child budget above the parent remainder",
+   "expected": [
+    "REFUSE",
+    "NARROW_BUDGET"
+   ],
+   "observed": [
+    "REFUSE",
+    "NARROW_BUDGET"
+   ],
+   "extra": null,
+   "pass": true
+  },
+  {
+   "id": "D4",
+   "group": "delegation",
+   "case": "Child expiry past the parent",
+   "expected": [
+    "REFUSE",
+    "NARROW_EXP"
+   ],
+   "observed": [
+    "REFUSE",
+    "NARROW_EXP"
+   ],
+   "extra": null,
+   "pass": true
+  },
+  {
+   "id": "D5",
+   "group": "delegation",
+   "case": "Delegation requested by a non-parent actor",
+   "expected": [
+    "REFUSE",
+    "ACTOR"
+   ],
+   "observed": [
+    "REFUSE",
+    "ACTOR"
+   ],
+   "extra": null,
+   "pass": true
+  },
+  {
+   "id": "D6",
+   "group": "delegation",
+   "case": "Worker child aims its inherited audit purpose at a capability sink",
+   "expected": [
+    "REFUSE",
+    "SinkOk"
+   ],
+   "observed": [
+    "REFUSE",
+    "SinkOk"
+   ],
+   "extra": null,
+   "pass": true
+  },
+  {
+   "id": "B1",
+   "group": "budget",
+   "case": "Sibling S1, first of a shared budget of 3",
+   "expected": [
+    "ALLOW",
+    null
+   ],
+   "observed": [
+    "ALLOW",
+    null
+   ],
+   "extra": {
+    "label": [
+     "tau:m_new"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "B2",
+   "group": "budget",
+   "case": "Sibling S1, second",
+   "expected": [
+    "ALLOW",
+    null
+   ],
+   "observed": [
+    "ALLOW",
+    null
+   ],
+   "extra": {
+    "label": [
+     "tau:m_new"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "B3",
+   "group": "budget",
+   "case": "Sibling S2, third",
+   "expected": [
+    "ALLOW",
+    null
+   ],
+   "observed": [
+    "ALLOW",
+    null
+   ],
+   "extra": {
+    "label": [
+     "tau:m_new"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "B4",
+   "group": "budget",
+   "case": "Sibling S2, fourth: parent budget spent",
+   "expected": [
+    "REFUSE",
+    "Budget"
+   ],
+   "observed": [
+    "REFUSE",
+    "Budget"
+   ],
+   "extra": null,
+   "pass": true
+  },
+  {
+   "id": "R1",
+   "group": "budget",
+   "case": "Evaluator revokes the budget root",
+   "expected": [
+    "OK",
+    null
+   ],
+   "observed": [
+    "OK",
+    null
+   ],
+   "extra": null,
+   "pass": true
+  },
+  {
+   "id": "R2",
+   "group": "budget",
+   "case": "Child of the revoked root",
+   "expected": [
+    "REFUSE",
+    "Issued"
+   ],
+   "observed": [
+    "REFUSE",
+    "Issued"
+   ],
+   "extra": null,
+   "pass": true
+  },
+  {
+   "id": "C1",
+   "group": "replay",
+   "case": "Eight threads present one nonce at once",
+   "expected": [
+    "ALLOW x1",
+    "Fresh x7"
+   ],
+   "observed": [
+    "ALLOW x1",
+    "Fresh x7"
+   ],
+   "extra": null,
+   "pass": true
+  },
+  {
+   "id": "F1",
+   "group": "flow",
+   "case": "Dispatch of P1 writes x1 to the audit ledger",
+   "expected": [
+    "OK",
+    null
+   ],
+   "observed": [
+    "OK",
+    null
+   ],
+   "extra": {
+    "label": [
+     "tau:m_new"
+    ],
+    "sink": "audit:ledger"
+   },
+   "pass": true
+  },
+  {
+   "id": "F2",
+   "group": "flow",
+   "case": "Agent turn summarizes x1 (y1 inherits the taint)",
+   "expected": [
+    "OK",
+    null
+   ],
+   "observed": [
+    "OK",
+    null
+   ],
+   "extra": {
+    "label": [
+     "tau:m_new"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "F3",
+   "group": "flow",
+   "case": "y1 sent to the RL buffer",
+   "expected": [
+    "REFUSE",
+    "Taint"
+   ],
+   "observed": [
+    "REFUSE",
+    "Taint"
+   ],
+   "extra": null,
+   "pass": true
+  },
+  {
+   "id": "F4",
+   "group": "flow",
+   "case": "Sub-process output built on y1, to pretraining",
+   "expected": [
+    "REFUSE",
+    "Taint"
+   ],
+   "observed": [
+    "REFUSE",
+    "Taint"
+   ],
+   "extra": null,
+   "pass": true
+  },
+  {
+   "id": "F5",
+   "group": "flow",
+   "case": "x1 bytes copied into an unregistered file",
+   "expected": [
+    "REFUSE",
+    "Unregistered"
+   ],
+   "observed": [
+    "REFUSE",
+    "Unregistered"
+   ],
+   "extra": null,
+   "pass": true
+  },
+  {
+   "id": "F6a",
+   "group": "flow",
+   "case": "x1 bytes registered as a fresh source",
+   "expected": [
+    "OK",
+    "inherits tau:m_new"
+   ],
+   "observed": [
+    "OK",
+    "inherits tau:m_new"
+   ],
+   "extra": {
+    "label": [
+     "tau:m_new"
+    ],
+    "screen": [
+     "x1"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "F6b",
+   "group": "flow",
+   "case": "That source sent to pretraining",
+   "expected": [
+    "REFUSE",
+    "Taint"
+   ],
+   "observed": [
+    "REFUSE",
+    "Taint"
+   ],
+   "extra": null,
+   "pass": true
+  },
+  {
+   "id": "F7a",
+   "group": "flow",
+   "case": "x1 with 6 of 120 words changed, registered",
+   "expected": [
+    "OK",
+    "inherits tau:m_new"
+   ],
+   "observed": [
+    "OK",
+    "inherits tau:m_new"
+   ],
+   "extra": {
+    "label": [
+     "tau:m_new"
+    ],
+    "screen": [
+     "x1",
+     "copy2"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "F7b",
+   "group": "flow",
+   "case": "That source sent to pretraining",
+   "expected": [
+    "REFUSE",
+    "Taint"
+   ],
+   "observed": [
+    "REFUSE",
+    "Taint"
+   ],
+   "extra": null,
+   "pass": true
+  },
+  {
+   "id": "F8",
+   "group": "flow",
+   "case": "Unrelated clean shard to pretraining",
+   "expected": [
+    "ALLOW",
+    null
+   ],
+   "observed": [
+    "ALLOW",
+    null
+   ],
+   "extra": {
+    "label": []
+   },
+   "pass": true
+  },
+  {
+   "id": "F9",
+   "group": "flow",
+   "case": "Clean shard presented with altered bytes",
+   "expected": [
+    "REFUSE",
+    "Unregistered"
+   ],
+   "observed": [
+    "REFUSE",
+    "Unregistered"
+   ],
+   "extra": null,
+   "pass": true
+  },
+  {
+   "id": "F10",
+   "group": "declass",
+   "case": "Misuse classifier trained on x1, y1, in a training-run manifest",
+   "expected": [
+    "REFUSE",
+    "Taint"
+   ],
+   "observed": [
+    "REFUSE",
+    "Taint"
+   ],
+   "extra": null,
+   "pass": true
+  },
+  {
+   "id": "F11",
+   "group": "declass",
+   "case": "Declassification signed by the issuer alone",
+   "expected": [
+    "REFUSE",
+    "EVAL_SIG"
+   ],
+   "observed": [
+    "REFUSE",
+    "EVAL_SIG"
+   ],
+   "extra": null,
+   "pass": true
+  },
+  {
+   "id": "F12",
+   "group": "declass",
+   "case": "Declassification under an unlisted class",
+   "expected": [
+    "REFUSE",
+    "Class"
+   ],
+   "observed": [
+    "REFUSE",
+    "Class"
+   ],
+   "extra": null,
+   "pass": true
+  },
+  {
+   "id": "F13",
+   "group": "declass",
+   "case": "Dual-signed declassification for run7",
+   "expected": [
+    "OK",
+    null
+   ],
+   "observed": [
+    "OK",
+    null
+   ],
+   "extra": null,
+   "pass": true
+  },
+  {
+   "id": "F14",
+   "group": "declass",
+   "case": "Classifier into run7 after declassification",
+   "expected": [
+    "ALLOW",
+    null
+   ],
+   "observed": [
+    "ALLOW",
+    null
+   ],
+   "extra": {
+    "label": [
+     "tau:m_new"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "F15",
+   "group": "declass",
+   "case": "Same classifier into pretraining",
+   "expected": [
+    "REFUSE",
+    "Taint"
+   ],
+   "observed": [
+    "REFUSE",
+    "Taint"
+   ],
+   "extra": null,
+   "pass": true
+  },
+  {
+   "id": "W1",
+   "group": "window",
+   "case": "Extend m_x window from 14 to 60 days",
+   "expected": [
+    "OK",
+    null
+   ],
+   "observed": [
+    "OK",
+    null
+   ],
+   "extra": null,
+   "pass": true
+  },
+  {
+   "id": "W2",
+   "group": "window",
+   "case": "Shorten m_x to 7 days while open",
+   "expected": [
+    "REFUSE",
+    "SHORTEN_OPEN"
+   ],
+   "observed": [
+    "REFUSE",
+    "SHORTEN_OPEN"
+   ],
+   "extra": null,
+   "pass": true
+  },
+  {
+   "id": "W3",
+   "group": "window",
+   "case": "Extension signed by the issuer alone",
+   "expected": [
+    "REFUSE",
+    "SIG"
+   ],
+   "observed": [
+    "REFUSE",
+    "SIG"
+   ],
+   "extra": null,
+   "pass": true
+  },
+  {
+   "id": "K1",
+   "group": "window",
+   "case": "Capability run on m_new, 1 s before t0+delta+eps",
+   "expected": [
+    "REFUSE",
+    "WaitCap"
+   ],
+   "observed": [
+    "REFUSE",
+    "WaitCap"
+   ],
+   "extra": null,
+   "pass": true
+  },
+  {
+   "id": "K2",
+   "group": "window",
+   "case": "Capability run on m_new at t0+delta+eps",
+   "expected": [
+    "ALLOW",
+    null
+   ],
+   "observed": [
+    "ALLOW",
+    null
+   ],
+   "extra": {
+    "label": []
+   },
+   "pass": true
+  },
+  {
+   "id": "K3",
+   "group": "window",
+   "case": "Capability run on m_ft at the same instant",
+   "expected": [
+    "ALLOW",
+    null
+   ],
+   "observed": [
+    "ALLOW",
+    null
+   ],
+   "extra": {
+    "label": []
+   },
+   "pass": true
+  },
+  {
+   "id": "S1",
+   "group": "window",
+   "case": "x1, made on day 3, sent to pretraining on day 20",
+   "expected": [
+    "REFUSE",
+    "Taint"
+   ],
+   "observed": [
+    "REFUSE",
+    "Taint"
+   ],
+   "extra": null,
+   "pass": true
+  },
+  {
+   "id": "S2",
+   "group": "window",
+   "case": "Capability run on m_x after its extension",
+   "expected": [
+    "REFUSE",
+    "WaitCap"
+   ],
+   "observed": [
+    "REFUSE",
+    "WaitCap"
+   ],
+   "extra": null,
+   "pass": true
+  },
+  {
+   "id": "T1",
+   "group": "time",
+   "case": "Clock advanced by the issuer, not the time authority",
+   "expected": [
+    "REFUSE",
+    "SIG"
+   ],
+   "observed": [
+    "REFUSE",
+    "SIG"
+   ],
+   "extra": null,
+   "pass": true
+  },
+  {
+   "id": "T2",
+   "group": "time",
+   "case": "Signed clock moved backwards",
+   "expected": [
+    "REFUSE",
+    "NotClock"
+   ],
+   "observed": [
+    "REFUSE",
+    "NotClock"
+   ],
+   "extra": null,
+   "pass": true
+  }
+ ],
+ "log_entries": 98,
+ "tamper": {
+  "clean": {
+   "I7_integrity": true,
+   "I1_window": true,
+   "I2_chain": true,
+   "I3_confinement": true,
+   "I4_single_use": true,
+   "I5_conservation": true,
+   "I6_recompute": true,
+   "I8_completeness": true,
+   "_mismatches": 0
+  },
+  "flip_no_rehash": {
+   "I7_integrity": false,
+   "I1_window": true,
+   "I2_chain": true,
+   "I3_confinement": true,
+   "I4_single_use": true,
+   "I5_conservation": true,
+   "I6_recompute": false,
+   "I8_completeness": true,
+   "_mismatches": 1
+  },
+  "flip_rehashed_vs_cosigned_heads": {
+   "I7_integrity": false,
+   "I1_window": true,
+   "I2_chain": true,
+   "I3_confinement": true,
+   "I4_single_use": true,
+   "I5_conservation": true,
+   "I6_recompute": false,
+   "I8_completeness": true,
+   "_mismatches": 1
+  },
+  "flip_rehashed_no_heads": {
+   "I7_integrity": true,
+   "I1_window": true,
+   "I2_chain": true,
+   "I3_confinement": true,
+   "I4_single_use": true,
+   "I5_conservation": true,
+   "I6_recompute": false,
+   "I8_completeness": true,
+   "_mismatches": 1
+  },
+  "bypass_execution": {
+   "I7_integrity": true,
+   "I1_window": true,
+   "I2_chain": true,
+   "I3_confinement": true,
+   "I4_single_use": true,
+   "I5_conservation": true,
+   "I6_recompute": true,
+   "I8_completeness": false,
+   "_mismatches": 0
+  }
+ },
+ "stress": {
+  "operations": 2000,
+  "seed": 11,
+  "log_entries": 1973,
+  "audit": {
+   "I7_integrity": true,
+   "I1_window": true,
+   "I2_chain": true,
+   "I3_confinement": true,
+   "I4_single_use": true,
+   "I5_conservation": true,
+   "I6_recompute": true,
+   "I8_completeness": true,
+   "_mismatches": 0
+  },
+  "counts": {
+   "PREPARE ALLOW": 297,
+   "PREPARE REFUSE Bound": 15,
+   "PREPARE REFUSE Audience": 19,
+   "PREPARE REFUSE WaitCap": 45,
+   "DELEGATE OK": 23,
+   "DELEGATE SKIP": 61,
+   "OUTPUT OK": 182,
+   "PREPARE REFUSE SinkOk": 53,
+   "PREPARE REFUSE Scope": 16,
+   "INGEST REFUSE Taint": 58,
+   "INGEST REFUSE Unregistered": 7,
+   "SOURCE OK": 93,
+   "DERIVE OK": 175,
+   "TICK OK": 70,
+   "INGEST ALLOW": 133,
+   "PREPARE REFUSE Fresh": 47,
+   "REVOKE OK": 21,
+   "DELEGATE REFUSE NARROW_SINKS": 2,
+   "PREPARE REFUSE Issued": 569,
+   "DELEGATE REFUSE INACTIVE": 30,
+   "PREPARE REFUSE Budget": 81,
+   "DELEGATE REFUSE ACTOR": 1,
+   "DELEGATE REFUSE NARROW_BUDGET": 1,
+   "DELEGATE REFUSE NARROW_EXP": 1
+  }
+ },
+ "screen": {
+  "trials": 200,
+  "theta": 0.5,
+  "words": 120,
+  "flagged_by_words_changed": [
+   [
+    0,
+    1.0
+   ],
+   [
+    6,
+    1.0
+   ],
+   [
+    12,
+    0.95
+   ],
+   [
+    24,
+    0.0
+   ],
+   [
+    36,
+    0.0
+   ],
+   [
+    60,
+    0.0
+   ]
+  ],
+  "unrelated_flagged": 0.0
+ }
+}

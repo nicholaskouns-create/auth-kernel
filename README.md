@@ -117,3 +117,12 @@ Catalogues: [Public App Index](https://gem-sunny-beacon-mountain.grok.me/) · [I
 
 [Canonical QEC proof and Python validator](https://nicholaskouns-create.github.io/E47-Kartekeya/interfaces/e47-qec/) · [Repository evidence](https://github.com/nicholaskouns-create/E47-Kartekeya/tree/main/research/e47-qec) · [Identity mirror](https://nicholaskouns-create.github.io/Identity/research/e47-qec/). Exact 47-dimensional spectral sector, an explicitly correctable isometric error family, and deterministic CPTP recovery for that specified channel. Numerical simulation, not hardware evidence; this reference is additive and independent.
 <!-- /E47-QEC-LINK-20261129 -->
+
+
+<!-- F7-PROFILE-20261130 -->
+### Footnote 7 separation profile · replay-resistant grants
+
+[**Specification**](proofs/FOOTNOTE7_SEPARATION_PROFILE.md) · [Rules](RULES_F7.txt) · [Reference model](validation/f7_reference_model.py) · [Tests](validation/test_f7_profile.py) · [Conformance results](validation/f7_conformance_20261130.json) · [**Live admission lab: F7 Gate**](https://nicholaskouns-create.github.io/E47-Kartekeya/interfaces/f7-gate/)
+
+The F7 profile turns the separation that Footnote 7 of Amodei's *We Must Pace the Frontier, Part 2* draws between safety work and capabilities R&D into one admission step. Capability grants on a model inside its waiting window are refused across its whole lineage, audit grants write only to evaluator-certified audit sinks, and everything made in the window carries a taint that capability sinks refuse until issuer and evaluator both sign a declassification. A standalone ML-DSA-65 reference model decides all 56 conformance vectors as specified, and an evaluator replaying its log holds all eight invariants. Reference-model evidence, not deployment evidence; every rule in RULES.txt stands unchanged.
+<!-- /F7-PROFILE-20261130 -->
