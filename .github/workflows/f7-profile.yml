@@ -1,0 +1,29 @@
+name: F7 separation profile
+on:
+  push:
+    paths:
+      - 'RULES_F7.txt'
+      - 'proofs/FOOTNOTE7_SEPARATION_PROFILE.md'
+      - 'validation/f7_reference_model.py'
+      - 'validation/test_f7_profile.py'
+      - 'validation/f7_conformance_20261130.json'
+      - '.github/workflows/f7-profile.yml'
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  f7-profile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install dilithium-py==1.5.1
+      - run: python validation/f7_reference_model.py --stress --screen --out f7_conformance.json
+      - run: python -m unittest discover -s validation -p 'test_f7_profile.py' -v
+      - uses: actions/upload-artifact@v4
+        with:
+          name: f7-conformance
+          path: f7_conformance.json
