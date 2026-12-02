@@ -5,3 +5,10 @@ __pycache__/
 build/
 dist/
 *.egg-info/
+
+# E47 ZK vault: prevent accidental plaintext/key commits
+E47_ZK_PRIVATE_RECOVERY_KEY.txt
+research/e47-zk-vault/*PRIVATE_RECOVERY_KEY*
+research/e47-zk-vault/*.key
+research/e47-zk-vault/*.zip
+research/e47-zk-vault/e47_zk_validate.py
