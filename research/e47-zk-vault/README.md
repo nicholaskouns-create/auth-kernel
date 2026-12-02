@@ -17,7 +17,7 @@ The plaintext capsule includes `e47_zk_validate.py`, a reproducible stdout recor
 - Associated data: `auth-kernel:E47-ZK-PRIMITIVE:v1:2026-12-01`.
 - Key: supplied **separately to the owner**, and not stored in this repository, Git history, or a public site.
 - **Encrypted JSON SHA-256:** `e35937b221a2826d90d48a8f4dd09f52de47dd85801d7e68f1143b490194746e`.
-- **Decrypted ZIP SHA-256:** `ARCHIVE_HASH_PENDING` (see note below).
+- **Decrypted ZIP SHA-256:** `7227278396700f3f94df8f302d9eae054f8aeebd7ffaa1a9072001b33b614a14`.
 - **Validation source SHA-256:** `407072c9d0b6275da078c62f01f0e9572cb414aa9ec6bd9f14e2fc7e9af9e5d3`.
 
 ## Recovery
