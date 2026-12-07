@@ -24,3 +24,6 @@ The E47 clock produces **simulated proper time**, not independently authenticate
 - CI receipts are not signed or authenticated until a trusted signer and OIDC verifier are deployed.
 - No public API grants exist for the private Supabase table.
 - Use short-lived credentials; keep signing secrets off GitHub Pages.
+
+## Serialization compatibility (December 2026)
+The clock v1 body remains flat; the Python verifier now reconstructs ECMAScript number text (including exponent cutoffs, integral floats and signed zero) and rejects unexpected fields. The FlowShield transaction ledger emits version 2 with recursive, sorted JSON commitments. Use `TickLedger.verifyContent(event, publicKey, payload, telemetry)` to check the disclosed content as well as the signature. The v2 verifier rejects version 1: historical v1 signatures cannot establish coverage of nested fields; recover original payloads and reissue if needed. No key or signature primitive is changed.

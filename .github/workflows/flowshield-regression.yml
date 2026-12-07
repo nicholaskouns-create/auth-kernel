@@ -2,6 +2,7 @@ name: FlowShield browser engine regression
 on:
   push:
     paths:
+      - 'flowshield/**'
       - 'docs/flowshield*.js'
       - 'docs/index.html'
       - 'tests/flowshield-v2.test.mjs'
@@ -20,3 +21,12 @@ jobs:
           node-version: '22'
       - name: Run deterministic authorization regressions
         run: node tests/flowshield-v2.test.mjs
+
+      - name: Run nested commitment regressions
+        run: node --test flowshield/test_tick_ledger.mjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install cryptography
+      - name: Run Node-to-Python Ed25519 receipt regression
+        run: python flowshield/test_receipt_serialization.py
