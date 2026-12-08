@@ -2,7 +2,8 @@
 Requires cryptography package. This is an application verifier, not GitHub OIDC validation.
 Do not expose directly to untrusted network callers without authenticated transport and OIDC.
 """
-import base64, hashlib, json, math, sqlite3, time
+import base64, hashlib, json, math, re, sqlite3, time
+from fractions import Fraction
 from datetime import datetime, timezone
 from pathlib import Path
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
@@ -60,6 +61,33 @@ def canonical(obj):
         return js_number(v)
     return ("{" + ",".join(encode(k) + ":" + encode(obj[k]) for k in sorted(obj)) + "}").encode("utf-8")
 
+FRACTION = re.compile(r"-?(0|[1-9][0-9]*)/[1-9][0-9]*\Z")
+
+
+def exact_fraction(text):
+    """A v2 clock quantity: the reduced fraction "p/q", q > 0, of the clock's double."""
+    if type(text) is not str or not FRACTION.match(text):
+        raise ValueError("invalid clock fraction")
+    f = Fraction(text)
+    if f"{f.numerator}/{f.denominator}" != text:
+        raise ValueError("clock fraction not reduced")
+    return f
+
+
+def canonical_v2(obj):
+    """v2 (Time engine/rational-pi.js) carries tau, coordinate_t, phase_time and lapse as
+    reduced fractions and only printable-ASCII text, so the signed bytes contain no
+    numbers and need no number formatting in any language."""
+    if set(obj) != CLOCK_TEXT_FIELDS | CLOCK_NUMBER_FIELDS:
+        raise ValueError("unexpected clock fields")
+    for k in CLOCK_TEXT_FIELDS:
+        v = obj[k]
+        if type(v) is not str or not all(0x20 <= ord(c) <= 0x7E for c in v):
+            raise ValueError("invalid clock text")
+    for k in CLOCK_NUMBER_FIELDS:
+        exact_fraction(obj[k])
+    return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("ascii")
+
 class SecurityError(Exception): pass
 
 class ReceiptGate:
@@ -83,21 +111,30 @@ class ReceiptGate:
         signature = receipt.get("signature")
         digest = receipt.get("digest")
         body = {k:v for k,v in receipt.items() if k not in ("signature","digest")}
-        if body.get("schema") != "e47-signed-tick-v1": raise SecurityError("schema mismatch")
+        schema = body.get("schema")
+        if schema not in ("e47-signed-tick-v1", "e47-signed-tick-v2"): raise SecurityError("schema mismatch")
         if body.get("repository") != repo or body.get("commit") != commit_sha or body.get("action") != action:
             raise SecurityError("scope mismatch")
         if not isinstance(body.get("run"), str) or not body["run"]:
             raise SecurityError("run missing")
         if not isinstance(body.get("nonce"), str) or len(body["nonce"]) > 128 or len(body["nonce"]) < 16:
             raise SecurityError("invalid nonce")
-        if not isinstance(body.get("tau"), (float,int)) or not (0 <= body["tau"] < 1e12):
-            raise SecurityError("invalid clock")
+        if schema == "e47-signed-tick-v1":
+            if not isinstance(body.get("tau"), (float,int)) or not (0 <= body["tau"] < 1e12):
+                raise SecurityError("invalid clock")
+        else:
+            try:
+                tau = exact_fraction(body.get("tau"))
+            except ValueError as e:
+                raise SecurityError("invalid clock") from e
+            if not (0 <= tau < 10**12):
+                raise SecurityError("invalid clock")
         try:
             observed = datetime.fromisoformat(body["observed_at_utc"].replace("Z","+00:00"))
             if observed.tzinfo is None: raise ValueError("missing timezone")
             if abs(now - observed.timestamp()) > max_age: raise SecurityError("stale receipt")
             if not isinstance(digest,str) or len(digest)!=64: raise ValueError("digest")
-            calculated = hashlib.sha256(canonical(body)).hexdigest()
+            calculated = hashlib.sha256(canonical(body) if schema == "e47-signed-tick-v1" else canonical_v2(body)).hexdigest()
             if calculated != digest: raise SecurityError("digest mismatch")
             public = Ed25519PublicKey.from_public_bytes(base64.b64decode(self.trusted_keys[issuer], validate=True))
             public.verify(base64.b64decode(signature,validate=True), bytes.fromhex(digest))
