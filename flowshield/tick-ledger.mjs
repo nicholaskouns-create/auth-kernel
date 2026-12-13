@@ -20,11 +20,41 @@ export function canonical(value) {
 }
 const hash = x => createHash('sha256').update(x).digest('hex');
 export class TickLedger {
- constructor({privateKey, publicKey, clockTick, append, clockSource='host-unattested'}) {
-  Object.assign(this,{privateKey,publicKey,clockTick,append,clockSource});
+ #tail=Promise.resolve();
+ #initialized=false;
+ #blocked=false;
+ constructor({privateKey, publicKey, clockTick, append, readEvents, clockSource='host-unattested'}) {
+  Object.assign(this,{privateKey,publicKey,clockTick,append,readEvents,clockSource});
   this.sequence=0; this.previousHash='0'.repeat(64); this.lastMono=process.hrtime.bigint();
  }
- async record({actor,action,transactionId,payload,telemetry={}}) {
+ // readEvents must return a complete, strongly consistent durable snapshot from genesis.
+ // Shared stores must atomically compare sequence and predecessor on append.
+ async #readHead() {
+  const events=await this.readEvents();
+  if(!Array.isArray(events)) throw Error('invalid ledger snapshot');
+  let previousHash='0'.repeat(64), sequence=0;
+  for(const event of events) {
+   if(!Number.isSafeInteger(event?.sequence)||event.sequence!==sequence+1||
+      event.previousHash!==previousHash||!TickLedger.verify(event,this.publicKey)) throw Error('invalid durable ledger chain');
+   sequence=event.sequence; previousHash=event.digest;
+  }
+  return {events,sequence,previousHash};
+ }
+ record(input) {
+  const job=this.#tail.then(()=>this.#record(input));
+  this.#tail=job.catch(()=>{});
+  return job;
+ }
+ async #record({actor,action,transactionId,payload,telemetry={}}) {
+  if(this.#blocked) throw Error('ledger persistence unresolved; reopen from verified durable state');
+  if(!this.#initialized) {
+   if(this.readEvents) {
+    const head=await this.#readHead();
+    this.sequence=head.sequence; this.previousHash=head.previousHash;
+   }
+   this.#initialized=true;
+  }
+  if(!Number.isSafeInteger(this.sequence)||this.sequence<0||this.sequence>=Number.MAX_SAFE_INTEGER) throw Error('ledger sequence exhausted');
   if(!actor||!action||!transactionId) throw Error('identity, action and transactionId required');
   const now=process.hrtime.bigint(); if(now<this.lastMono) throw Error('monotonic clock reversal');
   const tick=await this.clockTick();
@@ -36,7 +66,22 @@ export class TickLedger {
   const digest=hash(canonical(receipt));
   const signature=sign(null,Buffer.from(digest,'hex'),this.privateKey).toString('base64');
   const event={...receipt,digest,signature};
-  await this.append(event); // append MUST durably persist before acknowledging transaction
+  try {
+   await this.append(event); // append MUST durably persist before acknowledging transaction
+  } catch (error) {
+   // A rejected append can have committed. Never guess or continue from a stale head.
+   this.#blocked=true;
+   if(!this.readEvents) throw error;
+   const head=await this.#readHead();
+   const prior=this.sequence===0?'0'.repeat(64):head.events[this.sequence-1]?.digest;
+   if(prior!==this.previousHash) throw Error('durable ledger predecessor changed',{cause:error});
+   if(head.sequence===this.sequence) {
+    this.#blocked=false;
+    throw error;
+   }
+   if(head.sequence!==event.sequence||head.previousHash!==digest) throw Error('durable ledger head conflict',{cause:error});
+   this.#blocked=false; // exact signed event was persisted despite the error
+  }
   this.sequence++;this.previousHash=digest;this.lastMono=now;
   return event;
  }
